@@ -1,0 +1,31 @@
+version: 0.2
+
+# This file tells AWS CodeBuild how to build and test the project.
+# CodePipeline invokes it automatically on every push to the source branch.
+
+phases:
+  install:
+    runtime-versions:
+      python: 3.12
+    commands:
+      - echo "Installing dependencies..."
+      - pip install --upgrade pip
+      - pip install pytest
+
+  pre_build:
+    commands:
+      - echo "Running tests..."
+      - python -m pytest tests/ -v
+
+  build:
+    commands:
+      - echo "Packaging application..."
+      - mkdir -p dist
+      - cp -r src dist/
+      - echo "Build completed on $(date)"
+
+artifacts:
+  files:
+    - dist/**/*
+    - buildspec.yml
+  name: build-output
